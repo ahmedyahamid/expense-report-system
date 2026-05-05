@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.database import engine, Base, AsyncSessionLocal
 from app.config import get_settings
 from app.routers import auth, users, cost_centers, categories, workflows, expenses, notifications, dashboard
+from app.models import cost_center_budget  # noqa: F401 — registers table for create_all
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

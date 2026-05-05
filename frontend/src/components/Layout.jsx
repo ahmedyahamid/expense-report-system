@@ -3,21 +3,22 @@ import { useAuth } from '../contexts/AuthContext'
 import NotificationBell from './NotificationBell'
 import {
   LayoutDashboard, FileText, Users, Building2,
-  Tag, GitBranch, LogOut, ChevronDown, Menu, X,
+  Tag, GitBranch, LogOut, ChevronDown, Menu, X, Landmark,
 } from 'lucide-react'
 import { useState } from 'react'
 import clsx from 'clsx'
 
 const navItem = ({ isActive }) =>
   clsx(
-    'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+    'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors',
     isActive
-      ? 'bg-brand-700 text-white'
-      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+      ? 'bg-brand-500 text-white'
+      : 'text-dark-200 hover:bg-dark-800 hover:text-white'
   )
 
 export default function Layout() {
   const { user, signOut, isAdmin } = useAuth()
+  const isCostCenterUser = isAdmin || user?.role === 'cost_center_owner'
   const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
@@ -25,15 +26,15 @@ export default function Layout() {
   const handleSignOut = () => { signOut(); navigate('/login') }
 
   const Sidebar = () => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full relative overflow-hidden">
+      <img
+        src="/pattern-top-white.png"
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-6 -right-6 w-48 opacity-5 mix-blend-screen select-none rotate-180"
+      />
       {/* Logo */}
-      <div className="px-4 py-5 border-b border-gray-200">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-brand-700 rounded-lg flex items-center justify-center">
-            <FileText size={16} className="text-white" />
-          </div>
-          <span className="font-bold text-gray-900 text-sm leading-tight">Expense<br />Reports</span>
-        </div>
+      <div className="px-4 py-5 border-b border-dark-800">
+        <img src="/logo.svg" alt="eSpace" className="h-8 w-auto" />
       </div>
 
       {/* Nav */}
@@ -45,18 +46,24 @@ export default function Layout() {
           <FileText size={16} /> Expense Reports
         </NavLink>
 
+        {isCostCenterUser && (
+          <NavLink to="/cost-centers" className={navItem}>
+            <Landmark size={16} /> Cost Centers
+          </NavLink>
+        )}
+
         {isAdmin && (
           <div>
             <button
               onClick={() => setAdminOpen((o) => !o)}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-dark-200 hover:bg-dark-800 hover:text-white transition-colors"
             >
               <Building2 size={16} />
               <span className="flex-1 text-left">Admin</span>
               <ChevronDown size={14} className={clsx('transition-transform', adminOpen && 'rotate-180')} />
             </button>
             {adminOpen && (
-              <div className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-3">
+              <div className="ml-4 mt-1 space-y-1 border-l-2 border-dark-700 pl-3">
                 <NavLink to="/admin/users" className={navItem}>
                   <Users size={14} /> Users
                 </NavLink>
@@ -76,17 +83,17 @@ export default function Layout() {
       </nav>
 
       {/* User */}
-      <div className="px-3 py-4 border-t border-gray-200">
+      <div className="px-3 py-4 border-t border-dark-800">
         <div className="flex items-center gap-3 px-3 py-2 mb-2">
-          <div className="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-semibold text-sm">
+          <div className="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center text-white font-semibold text-sm">
             {user?.full_name?.[0]?.toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">{user?.full_name}</p>
-            <p className="text-xs text-gray-500 capitalize">{user?.role?.replace('_', ' ')}</p>
+            <p className="text-sm font-semibold text-white truncate">{user?.full_name}</p>
+            <p className="text-xs text-dark-300 capitalize">{user?.role?.replace('_', ' ')}</p>
           </div>
         </div>
-        <button onClick={handleSignOut} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors">
+        <button onClick={handleSignOut} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-dark-200 hover:bg-dark-800 hover:text-white transition-colors">
           <LogOut size={16} /> Sign out
         </button>
       </div>
@@ -96,7 +103,7 @@ export default function Layout() {
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-56 flex-col bg-white border-r border-gray-200 flex-shrink-0">
+      <aside className="hidden md:flex w-56 flex-col bg-dark-900 flex-shrink-0">
         <Sidebar />
       </aside>
 
@@ -104,7 +111,7 @@ export default function Layout() {
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="fixed left-0 top-0 h-full w-56 bg-white z-50">
+          <aside className="fixed left-0 top-0 h-full w-56 bg-dark-900 z-50">
             <Sidebar />
           </aside>
         </div>

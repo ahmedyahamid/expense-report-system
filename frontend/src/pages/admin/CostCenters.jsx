@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getCostCenters, createCostCenter, updateCostCenter, deleteCostCenter, apiError } from '../../services/api'
+import { getCostCenters, createCostCenter, updateCostCenter, deleteCostCenter, getUsers, apiError } from '../../services/api'
 import Modal from '../../components/ui/Modal'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Spinner from '../../components/ui/Spinner'
@@ -10,15 +10,35 @@ import toast from 'react-hot-toast'
 function CostCenterForm({ cc, onClose }) {
   const qc = useQueryClient()
   const isEdit = !!cc
-  const [form, setForm] = useState({ name: cc?.name ?? '', code: cc?.code ?? '', description: cc?.description ?? '' })
+  const [form, setForm] = useState({
+    name: cc?.name ?? '',
+    code: cc?.code ?? '',
+    description: cc?.description ?? '',
+    owner_id: cc?.owner_id ?? '',
+  })
   const [saving, setSaving] = useState(false)
+
+  const { data: usersData } = useQuery({
+    queryKey: ['users', 'all-active'],
+    queryFn: () => getUsers({ limit: 500, is_active: true }),
+  })
+  const users = usersData?.items ?? []
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!form.owner_id) {
+      toast.error('Owner is required')
+      return
+    }
     setSaving(true)
     try {
-      if (isEdit) await updateCostCenter(cc.id, form)
-      else await createCostCenter(form)
+      const payload = {
+        ...form,
+        owner_id: Number(form.owner_id),
+        description: form.description || null,
+      }
+      if (isEdit) await updateCostCenter(cc.id, payload)
+      else await createCostCenter(payload)
       qc.invalidateQueries({ queryKey: ['cost-centers'] })
       toast.success(isEdit ? 'Updated' : 'Created')
       onClose()
@@ -35,7 +55,30 @@ function CostCenterForm({ cc, onClose }) {
       </div>
       <div>
         <label className="label">Code</label>
-        <input className="input font-mono" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} required placeholder="e.g. SALES-01" disabled={isEdit} />
+        <input
+          className="input font-mono"
+          value={form.code}
+          onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+          required
+          placeholder="e.g. SALES-01"
+          disabled={isEdit}
+        />
+      </div>
+      <div>
+        <label className="label">Owner <span className="text-red-500">*</span></label>
+        <select
+          className="input"
+          value={form.owner_id}
+          onChange={(e) => setForm({ ...form, owner_id: e.target.value })}
+          required
+        >
+          <option value="">— Select owner —</option>
+          {users.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.full_name} ({u.email})
+            </option>
+          ))}
+        </select>
       </div>
       <div>
         <label className="label">Description</label>
@@ -77,7 +120,7 @@ export default function CostCenters() {
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                {['Name', 'Code', 'Description', 'Status', ''].map((h) => (
+                {['Name', 'Code', 'Owner', 'Status', ''].map((h) => (
                   <th key={h} className="px-4 py-3 text-left font-medium text-gray-500 text-xs">{h}</th>
                 ))}
               </tr>
@@ -87,7 +130,7 @@ export default function CostCenters() {
                 <tr key={cc.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 font-medium text-gray-900">{cc.name}</td>
                   <td className="px-4 py-3 font-mono text-gray-600 text-xs">{cc.code}</td>
-                  <td className="px-4 py-3 text-gray-500 max-w-xs truncate">{cc.description || '—'}</td>
+                  <td className="px-4 py-3 text-gray-600">{cc.owner_name ?? '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`badge ${cc.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
                       {cc.is_active ? 'Active' : 'Inactive'}

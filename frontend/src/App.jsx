@@ -10,6 +10,8 @@ import Users from './pages/admin/Users'
 import CostCenters from './pages/admin/CostCenters'
 import Categories from './pages/admin/Categories'
 import Workflows from './pages/admin/Workflows'
+import CostCenterList from './pages/cost-centers/CostCenterList'
+import CostCenterOverview from './pages/cost-centers/CostCenterOverview'
 
 function RequireAuth({ children }) {
   const { user } = useAuth()
@@ -20,6 +22,14 @@ function RequireAdmin({ children }) {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   if (user.role !== 'super_admin' && user.role !== 'admin') return <Navigate to="/" replace />
+  return children
+}
+
+function RequireCostCenterAccess({ children }) {
+  const { user } = useAuth()
+  if (!user) return <Navigate to="/login" replace />
+  const allowed = ['super_admin', 'admin', 'cost_center_owner']
+  if (!allowed.includes(user.role)) return <Navigate to="/" replace />
   return children
 }
 
@@ -42,6 +52,10 @@ export default function App() {
             <Route path="expenses/new" element={<ExpenseForm />} />
             <Route path="expenses/:id" element={<ExpenseDetail />} />
             <Route path="expenses/:id/edit" element={<ExpenseForm />} />
+
+            {/* Cost Center routes */}
+            <Route path="cost-centers" element={<RequireCostCenterAccess><CostCenterList /></RequireCostCenterAccess>} />
+            <Route path="cost-centers/:id" element={<RequireCostCenterAccess><CostCenterOverview /></RequireCostCenterAccess>} />
 
             {/* Admin routes */}
             <Route path="admin/users" element={<RequireAdmin><Users /></RequireAdmin>} />

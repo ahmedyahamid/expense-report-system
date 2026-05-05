@@ -18,7 +18,8 @@
     "react-hot-toast": "^2.4.1",
     "date-fns": "^4.1.0",
     "lucide-react": "^0.468.0",
-    "clsx": "^2.1.1"
+    "clsx": "^2.1.1",
+    "recharts": "^2.13.3"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

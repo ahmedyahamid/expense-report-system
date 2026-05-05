@@ -52,6 +52,8 @@ export const getCostCenters = (params) => api.get('/cost-centers', { params }).t
 export const createCostCenter = (data) => api.post('/cost-centers', data).then((r) => r.data)
 export const updateCostCenter = (id, data) => api.patch(`/cost-centers/${id}`, data).then((r) => r.data)
 export const deleteCostCenter = (id) => api.delete(`/cost-centers/${id}`)
+export const getCostCenterOverview = (id, params) => api.get(`/cost-centers/${id}/overview`, { params }).then((r) => r.data)
+export const setCostCenterBudgets = (id, data) => api.put(`/cost-centers/${id}/budgets`, data).then((r) => r.data)
 
 // ── Categories ────────────────────────────────────────────────────────────────
 export const getCategories = (params) => api.get('/categories', { params }).then((r) => r.data)
